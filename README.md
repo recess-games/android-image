@@ -37,8 +37,7 @@ Everything else follows WayDroid-ATV's branch heads at sync time. A release's
 - `recess-standin`, the system_server stand-in for the official framework's services
   (`standin/`), and the config value that starts it (`overlay/`). It also answers Recess on the
   host, over TCP port 50052 (`HostLink.java`), so Recess needs no adb;
-- the default settings: setup complete, the screen never sleeps, idle after 5 minutes without a
-  game (`overlay/`);
+- the default settings: setup complete, the screen never sleeps (`overlay/`);
 - `RecessPermissions`, the Battlestar permissions (`permissions/`); it also keeps both setup
   wizards out of the image;
 - the boot script, permission and sysconfig files (`etc/`);

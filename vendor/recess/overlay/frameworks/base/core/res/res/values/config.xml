@@ -4,11 +4,4 @@
     <string-array translatable="false" name="config_deviceSpecificSystemServices">
         <item>games.recess.standin.StandInService</item>
     </string-array>
-
-    <!-- Android counts as idle after this long without a game (the stand-in's IdleSignal), instead
-         of 31 minutes: the Play Store waits for it to update Play Services and itself. The slop is
-         how much later it may notice. -->
-    <integer name="config_jobSchedulerInactivityIdleThreshold">300000</integer>
-    <integer name="config_jobSchedulerInactivityIdleThresholdOnStablePower">300000</integer>
-    <integer name="config_jobSchedulerIdleWindowSlop">60000</integer>
 </resources>

@@ -6,8 +6,7 @@
 PRODUCT_SYSTEM_PROPERTIES += \
     ro.recess.image=2
 
-# Starts the stand-in (config_deviceSpecificSystemServices), how soon Android is idle, and the
-# default settings.
+# Starts the stand-in (config_deviceSpecificSystemServices), and the default settings.
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 # The stand-in, on system_server's classpath
