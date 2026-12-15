@@ -17,6 +17,9 @@ Waydroid through an OTA channel on GitHub Pages.
 | `scripts/make-keys.sh` | makes the image's signing keys, once |
 | `scripts/build.sh` | `m systemimage vendorimage` |
 | `scripts/package.sh` | the two zips, `SHA256SUMS`, the pinned manifest, in `$DIST_DIR/<stamp>/` |
+| `scripts/mesa-source.sh` | sets Mesa's version and compiler; run by `sync.sh` and `mesa.sh` |
+| `scripts/mesa.sh` | builds only Mesa, for `dev.sh mesa` |
+| `scripts/dev.sh` | tries a change on this PC without building an image |
 | `scripts/ota.py` | adds a release to the channel's JSON files |
 | `.github/workflows/build.yml` | the CI job: started by hand, optionally publishes |
 | `docs/runner-setup.md` | setting up the build machine |
@@ -26,6 +29,9 @@ Waydroid through an OTA channel on GitHub Pages.
 | Path | Fork | Branch | Based on |
 |---|---|---|---|
 | `hardware/waydroid` | `recess-games/android_hardware_waydroid` | `recess/lineage-23.0` | WayDroid-ATV `lineage-23.0` |
+
+Mesa is WayDroid-ATV's branch taken to a newer release, and compiled with an older Clang than the
+rest: with the tree's own, it hangs some AMD GPUs. `config.env` sets both and says why.
 
 Everything else follows WayDroid-ATV's branch heads at sync time. A release's
 `pinned-manifest.xml` records every project's exact revision.
@@ -47,8 +53,14 @@ Everything else follows WayDroid-ATV's branch heads at sync time. A release's
 Google's PCS APK and its two jars aren't here: `recess android setup` downloads them from Google
 and puts them, with the user's adb key if there is one, in Waydroid's overlay folder.
 
-To try a change to the stand-in without a new image: `m recess-standin` in the source tree, then
-copy `recess-standin.jar` to `/var/lib/waydroid/overlay/system/framework/` and restart the session.
+## Trying a change without an image
+
+`scripts/dev.sh`, on the PC that runs Waydroid, replaces single files of the installed image
+through Waydroid's overlay folder. `dev.sh standin` compiles the stand-in there in seconds;
+`dev.sh mesa` installs a Mesa built alone, with `scripts/mesa.sh [BRANCH]` on the build machine;
+`dev.sh push FILE PATH` installs any other file. Restart the session to see the change, and
+`dev.sh clear` before installing a new image: replaced files stay on top of any image. What it
+needs is at the top of the script.
 
 ## Signing keys
 
