@@ -40,6 +40,7 @@ apply-waydroid-patches || status=$?
 set -u
 restore
 [ "$status" -eq 0 ] || exit "$status"
+"$here/scripts/mesa-source.sh"
 
 repo manifest -r -o "$BUILD_ROOT/pinned-manifest.xml"
 echo "synced; revisions in $BUILD_ROOT/pinned-manifest.xml"
