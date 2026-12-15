@@ -1,112 +1,84 @@
 # Recess Android image
 
-The Android 17 image used by Recess, a Google Play Games client for Linux: WayDroid-ATV's LineageOS 24.0 build
-(`lineage_waydroid_x86_64`, GApps system image, mainline vendor image) with our forks in place of
-their projects. Built on a self-hosted runner, published as GitHub releases, and served to
-Waydroid through an OTA channel on GitHub Pages.
+The Android 17 image for [Recess](https://github.com/recess-games/recess), which plays Android
+games from Google Play on Linux. It's [WayDroid-ATV](https://github.com/WayDroid-ATV)'s
+LineageOS 24.0 for Waydroid, with the changes Recess needs.
 
-| File | What it does |
-|---|---|
-| `config.env` | branch, lunch target, image kinds, paths on the build machine |
-| `manifests/90-recess.xml` | swaps WayDroid-ATV's projects for our forks |
-| `patches/` | our patches, laid out like WayDroid-ATV's patch folder: one at the same path replaces theirs, a new one is added |
-| `vendor/recess/` | what Recess adds to Android: see below |
-| `scripts/sync.sh` | repo init/sync, WayDroid-ATV's manifests, our patches then theirs, `pinned-manifest.xml` |
-| `scripts/container-setup.sh` | installs the build's packages in a Debian 13 container |
-| `scripts/mesa-tools.sh` | builds the two host tools Mesa needs; run by `build.sh` |
-| `scripts/make-keys.sh` | makes the image's signing keys, once |
-| `scripts/build.sh` | `m systemimage vendorimage` |
-| `scripts/package.sh` | the two zips, `SHA256SUMS`, the pinned manifest, in `$DIST_DIR/<stamp>/` |
-| `scripts/mesa-source.sh` | sets Mesa's version and compiler; run by `sync.sh` and `mesa.sh` |
-| `scripts/mesa.sh` | builds only Mesa, for `dev.sh mesa` |
-| `scripts/dev.sh` | tries a change on this PC without building an image |
-| `scripts/ota.py` | adds a release to the channel's JSON files |
-| `.github/workflows/build.yml` | the CI job: started by hand, optionally publishes |
-| `docs/runner-setup.md` | setting up the build machine |
-
-## Forks
-
-| Path | Fork | Branch | Based on |
-|---|---|---|---|
-| `hardware/waydroid` | `recess-games/android_hardware_waydroid` | `recess/lineage-23.0` | WayDroid-ATV `lineage-23.0` |
-
-Mesa is WayDroid-ATV's branch taken to a newer release, and compiled with an older Clang than the
-rest: with the tree's own, it hangs some AMD GPUs. `config.env` sets both and says why.
-
-Everything else follows WayDroid-ATV's branch heads at sync time. A release's
-`pinned-manifest.xml` records every project's exact revision.
-
-## What Recess adds
-
-`vendor/recess/recess.mk` lists it, and a one-line patch makes the device inherit it:
-
-- `recess-standin`, the system_server stand-in for the official framework's services
-  (`standin/`), and the config value that starts it (`overlay/`). It also answers Recess on the
-  host, over TCP port 50052 (`HostLink.java`), so Recess needs no adb;
-- the default settings: setup complete, the screen never sleeps (`overlay/`);
-- `RecessPermissions`, the Battlestar permissions (`permissions/`); it also keeps both setup
-  wizards out of the image;
-- the boot script, permission and sysconfig files (`etc/`);
-- the properties for PCS, adb and the game windows;
-- `ro.recess.image`, the version Recess checks.
-
-Google's PCS APK and its two jars aren't here: `recess android setup` downloads them from Google
-and puts them, with the user's adb key if there is one, in Waydroid's overlay folder.
-
-## Trying a change without an image
-
-`scripts/dev.sh`, on the PC that runs Waydroid, replaces single files of the installed image
-through Waydroid's overlay folder. `dev.sh standin` compiles the stand-in there in seconds;
-`dev.sh mesa` installs a Mesa built alone, with `scripts/mesa.sh [BRANCH]` on the build machine;
-`dev.sh push FILE PATH` installs any other file. Restart the session to see the change, and
-`dev.sh clear` before installing a new image: replaced files stay on top of any image. What it
-needs is at the top of the script.
-
-## Signing keys
-
-`scripts/make-keys.sh` makes them in `$KEYS_DIR` (`~/.android-certs`) on the build machine.
-**Back that folder up** somewhere private: an image signed with other keys can't use existing
-Android data. `build.sh` refuses to build without them unless `ALLOW_TEST_KEYS=1` is set.
-
-## First-time setup
-
-1. **Fork** `WayDroid-ATV/android_hardware_waydroid` into the `recess-games` organisation, and create the branch
-   `recess/lineage-23.0` from `lineage-23.0`. Until it has our changes it builds the stock
-   composer and task service, which is the first thing to check.
-2. **Create this repo** as `recess-games/android-image` (public: Waydroid downloads the releases without signing in) and
-   push it.
-3. **Set up the build machine:** [docs/runner-setup.md](docs/runner-setup.md).
-4. **Make the signing keys** on it: `scripts/make-keys.sh`.
-
-## Building
-
-**Actions → Build image → Run workflow.** Leave *publish* off to only build: the zips stay on the
-build machine in `$DIST_DIR/latest/`. With *publish* on, the job also creates the release
-`lineage-24.0-<date>-<time>` and adds it to the OTA channel, which Waydroid installs on its
-next start.
-
-## Using the channel
+## Use it
 
 ```sh
-sudo waydroid init -f \
+waydroid session stop
+sudo waydroid init -f -s GAPPS \
     -c https://recess-games.github.io/android-image/system \
-    -v https://recess-games.github.io/android-image/vendor \
-    -s GAPPS
+    -v https://recess-games.github.io/android-image/vendor
 ```
 
-## Testing a build by hand
+Then set up Recess, as its README explains. Android data made with another image won't work with
+this one. `sudo waydroid upgrade` gets later releases.
 
-Without publishing: copy the zips from the build machine, then
+## What's different
 
-```sh
-sudo waydroid session stop
-sudo mkdir -p /etc/waydroid-extra/images
-sudo unzip -o lineage-24.0-*-system.zip -d /etc/waydroid-extra/images
-sudo unzip -o lineage-24.0-*-vendor.zip -d /etc/waydroid-extra/images
-sudo waydroid init -f
-```
+- **Recess's service** (`vendor/recess/standin/`) runs inside Android's system server. It provides
+  the system services that Google's Play Client Service expects, and tells Recess which games are
+  installed and running.
+- **Game windows:** our
+  [fork of Waydroid's composer](https://github.com/recess-games/android_hardware_waydroid) opens
+  one window per game, fullscreen or not.
+- **Mesa** is newer, and built with an older compiler: with Android's own, it hangs some AMD GPUs.
+- **Settings:** no setup wizard, no lock screen, and a screen that never sleeps.
 
-Remove `/etc/waydroid-extra/images` afterwards: while it exists, Waydroid ignores its OTA channel.
+Google's Play Client Service isn't in the image. `recess android setup` downloads it from Google.
+
+## What's in this repository
+
+| Path | What's in it |
+|---|---|
+| `config.env` | versions, image types and paths |
+| `manifests/` | the projects we replace with our own |
+| `patches/` | our patches, applied with WayDroid-ATV's |
+| `vendor/recess/` | everything we add to Android |
+| `scripts/` | syncing, building, testing and publishing |
+| `.github/workflows/` | the build and publish jobs |
+
+Everything else comes from WayDroid-ATV's latest source at build time. The `pinned-manifest.xml`
+in each release lists the exact versions.
+
+## Try a change
+
+`scripts/dev.sh` replaces single files on the PC that runs Waydroid, without building an image:
+
+| Command | What it does |
+|---|---|
+| `dev.sh standin` | build and install Recess's service, in seconds |
+| `dev.sh mesa` | install the Mesa that `scripts/mesa.sh` built |
+| `dev.sh push FILE PATH` | install any other file |
+| `dev.sh clear` | remove all of it |
+
+Restart Waydroid's session to see a change. **Run `dev.sh clear` before installing another image**,
+or the replaced files stay on top of it. The top of the script lists what it needs.
+
+When Recess depends on a change, raise `ro.recess.image` in `vendor/recess/recess.mk`, and
+`MIN_IMAGE` in Recess.
+
+## Build and publish
+
+[Set up a build machine](docs/runner-setup.md) first. Then, on GitHub:
+
+1. Run **Actions → Build image**. The result stays on the build machine, in
+   `$DIST_DIR/<date>-<time>/`.
+2. Test it: copy the two zips to a PC with Waydroid, and run this in their folder:
+
+   ```sh
+   waydroid session stop
+   sudo mkdir -p /etc/waydroid-extra/images
+   sudo unzip -o '*.zip' -d /etc/waydroid-extra/images
+   sudo waydroid init -f
+   ```
+
+   Delete `/etc/waydroid-extra/images` afterwards. While it exists, Waydroid ignores published
+   images.
+3. Run **Actions → Publish image** with the build's `<date>-<time>`. It creates a release and
+   offers it to everyone who uses the image.
 
 ## Licence
 

@@ -3,18 +3,13 @@ name: Build image
 # Only started by hand: a self-hosted runner must never run code from pull requests.
 on:
   workflow_dispatch:
-    inputs:
-      publish:
-        description: Publish a release and update the OTA channel
-        type: boolean
-        default: false
 
 concurrency:
   group: image-build
   cancel-in-progress: false
 
 permissions:
-  contents: write  # the release and the ota branch
+  contents: read
 
 jobs:
   build:
@@ -30,46 +25,6 @@ jobs:
         run: ./scripts/build.sh
 
       - name: Package
-        id: package
         run: |
-          stamp="$(date -u +%Y%m%d-%H%M)"
-          dist="$(STAMP="$stamp" ./scripts/package.sh | tail -n1)"
-          echo "dist=$dist" >> "$GITHUB_OUTPUT"
-          echo "tag=lineage-24.0-$stamp" >> "$GITHUB_OUTPUT"
+          dist="$(./scripts/package.sh | tail -n1)"
           echo "Images: $dist" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Release
-        if: inputs.publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DIST: ${{ steps.package.outputs.dist }}
-          TAG: ${{ steps.package.outputs.tag }}
-        run: |
-          gh release create "$TAG" "$DIST"/*.zip "$DIST/SHA256SUMS" "$DIST/pinned-manifest.xml" \
-            --title "$TAG" --notes "Built from the revisions in pinned-manifest.xml."
-
-      - name: Update the OTA channel
-        if: inputs.publish
-        env:
-          DIST: ${{ steps.package.outputs.dist }}
-          TAG: ${{ steps.package.outputs.tag }}
-        run: |
-          url="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG"
-          ota="$RUNNER_TEMP/ota"
-          rm -rf "$ota"
-          if git ls-remote --exit-code --heads origin ota >/dev/null; then
-            git fetch --depth=1 origin ota
-            git worktree add "$ota" FETCH_HEAD
-          else
-            git worktree add --detach "$ota"
-            git -C "$ota" checkout --orphan ota
-            git -C "$ota" rm -rfq .
-          fi
-          ./scripts/ota.py "$ota" "$DIST" "$url"
-          touch "$ota/.nojekyll"
-          git -C "$ota" add -A
-          git -C "$ota" -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -qm "ota: $TAG"
-          git -C "$ota" push origin HEAD:ota
-          git worktree remove --force "$ota"

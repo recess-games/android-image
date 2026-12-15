@@ -1,99 +1,79 @@
-# Setting up the build machine
+# Setting up a build machine
 
-The image is built on a self-hosted GitHub Actions runner. The source tree and the compiler cache
-stay on its disk, so only the first build is slow.
+Images are built in a Debian 13 container, on a machine that's also a GitHub Actions runner. The
+source and the compiler cache stay on its disk, so later builds are faster.
 
-## Hardware
+## What it needs
 
-- **Disk:** 400 GB free on an SSD: about 300 GB for the tree and its build output, plus 50 GB of
-  ccache. A hard disk works but makes every build hours longer.
-- **RAM:** 32 GB at least, 64 GB is comfortable. Below 64 GB add swap or zram so the
-  link steps (Soong, metalava, R8) don't get killed: `RAM + swap >= 64 GB`.
-- **CPU:** any number of cores; the build scales with them.
-- Don't let the machine suspend while a build runs (the first one takes hours).
+- **Disk:** 400 GB free, on an SSD
+- **Memory:** 64 GB, counting swap
+- **Podman and distrobox**, on any Linux distribution
 
-## 1. A user for builds
+The first build downloads about 100 GB and takes hours. Don't let the machine sleep meanwhile.
 
-The runner runs as an ordinary user with no sudo rights: CI jobs run as that user.
+## 1. The container
+
+Use a separate user for builds, here `builder`. As that user:
 
 ```sh
-sudo useradd -m -s /bin/bash builder
+distrobox create -n android-build -i docker.io/library/debian:13
+distrobox enter android-build
+git clone https://github.com/recess-games/android-image.git ~/android-image
+~/android-image/scripts/container-setup.sh
 ```
 
-Everything below that isn't `sudo` runs as `builder` (`sudo -iu builder`).
+Everything below also runs in the container.
 
-## 2. Build dependencies
-
-Arch / CachyOS:
+## 2. Git and the compiler cache
 
 ```sh
-yay -S lineageos-devel python-setuptools python-mako python-yaml   # AUR, pulls repo, ccache, …
-sudo pacman -S --needed git-lfs zip wget github-cli android-tools
-```
-
-Debian / Ubuntu:
-
-```sh
-sudo apt install bc bison build-essential ccache curl flex g++-multilib gcc-multilib git git-lfs \
-    gnupg gperf imagemagick lib32readline-dev lib32z1-dev libelf-dev liblz4-tool libsdl1.2-dev \
-    libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip \
-    zlib1g-dev lib32ncurses5-dev libncurses5 libncurses5-dev python3-setuptools python3-mako \
-    python3-yaml wget repo gh android-sdk-libsparse-utils
-```
-
-`simg2img` (`android-tools` / `android-sdk-libsparse-utils`) is only used if the build ever
-produces sparse images.
-
-## 3. Git, ccache, and where the tree lives
-
-As `builder`:
-
-```sh
-git config --global user.name "recess builder"    # repo and `git am` need an identity
+git config --global user.name "builder"
 git config --global user.email "builder@localhost"
 git lfs install
 ccache -M 50G
 ```
 
-The tree defaults to `~builder/android/lineage-24.0` and the zips to `~builder/android/dist`. To
-put them on another disk, set `BUILD_ROOT` and `DIST_DIR` in the runner's `.env` (step 5).
+The source goes to `~/android/lineage-24.0` and the images to `~/android/dist`. To use other
+folders, set `BUILD_ROOT` and `DIST_DIR`.
 
-## 4. Check a build by hand first
-
-The first sync downloads ~100 GB and the first build takes hours; running them by hand shows
-missing packages before CI gets involved. This needs the fork's branch to exist (README, step 1).
+## 3. Signing keys
 
 ```sh
-git clone https://github.com/recess-games/android-image.git
-cd android-image
+~/android-image/scripts/make-keys.sh
+```
+
+**Back up `~/.android-certs` somewhere private, and never publish it.** Images signed with other
+keys can't use existing Android data. To only try a build, skip this step and set
+`ALLOW_TEST_KEYS=1`. Never publish an image built that way.
+
+## 4. A first build by hand
+
+```sh
+cd ~/android-image
 ./scripts/sync.sh && ./scripts/build.sh && ./scripts/package.sh
 ```
 
-The zips end up in `~/android/dist/latest/`. To try them on the desktop, copy them over and
-install them as in the README ("Testing a build by hand").
+## 5. The runner
 
-## 5. Register the runner
-
-On GitHub, in the image repo: **Settings → Actions → Runners → New self-hosted runner**, Linux
-x64. Run the download commands it shows as `builder` in `~/actions-runner`, then configure with
-our label:
+In the repository on GitHub, open **Settings → Actions → Runners → New self-hosted runner**, and
+follow its download steps in `~/actions-runner`. Then:
 
 ```sh
 cd ~/actions-runner
-./config.sh --url https://github.com/recess-games/android-image --token <token from the page> \
+./config.sh --url https://github.com/recess-games/android-image --token TOKEN \
     --name builder --labels android-build --unattended
+./run.sh
 ```
 
-Optional `.env` in `~/actions-runner` (read by the runner at start):
+If you use other folders, put them in `~/actions-runner/.env`:
 
 ```sh
 BUILD_ROOT=/mnt/build/lineage-24.0
 DIST_DIR=/mnt/build/dist
 ```
 
-Run it as a service, started at boot:
+To start the runner with the machine, make a service outside the container that runs
+`distrobox enter -n android-build -- ~/actions-runner/run.sh`.
 
-```sh
-sudo ./svc.sh install builder
-sudo ./svc.sh start
-```
+The runner and a build by hand use the same source folder: **never run both at once**. The
+repository is public, so only start workflows by hand, and never let one run for pull requests.
