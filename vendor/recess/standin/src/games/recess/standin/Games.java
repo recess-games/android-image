@@ -27,6 +27,13 @@ final class Games {
         Intent.CATEGORY_LEANBACK_LAUNCHER,
     };
 
+    /**
+     * The first reading comes before Android unlocks the user's storage. Until then it leaves out
+     * activities that can't run yet, which is every game's, and nothing tells us to read again.
+     */
+    private static final int EVEN_LOCKED =
+            PackageManager.MATCH_DIRECT_BOOT_AWARE | PackageManager.MATCH_DIRECT_BOOT_UNAWARE;
+
     private final PackageManager pm;
     private final ActivityManager am;
 
@@ -45,7 +52,7 @@ final class Games {
         for (String category : LAUNCHERS) {
             Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(category);
             for (ResolveInfo info : pm.queryIntentActivitiesAsUser(
-                    intent, 0, UserHandle.USER_SYSTEM)) {
+                    intent, EVEN_LOCKED, UserHandle.USER_SYSTEM)) {
                 launchable.add(info.activityInfo.packageName);
             }
         }
