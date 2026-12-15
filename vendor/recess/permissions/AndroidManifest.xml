@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The official image's framework-res defines these three permissions; LineageOS's doesn't, and a
+     permission nobody defines can't be granted, so PCS couldn't hold them and the Play Store would
+     refuse Battlestar installs. This code-less package defines them with the official names
+     (BATTELSTAR is the official spelling) and protection levels. PCS holds the privileged ones
+     through its privapp allowlist; "signature" means the platform key, which PCS doesn't have. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="games.recess.permissions"
+    android:versionCode="1"
+    android:versionName="1">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="35" />
+    <permission android:name="android.permission.BATTLESTAR_PHONESKY_API"
+        android:protectionLevel="signature|privileged" />
+    <permission android:name="android.permission.MODIFY_BATTLESTAR_INPUT"
+        android:protectionLevel="signature|privileged" />
+    <permission android:name="android.permission.BIND_BATTELSTAR_SERVICE"
+        android:protectionLevel="signature" />
+    <application android:hasCode="false" android:label="Recess permissions" />
+</manifest>

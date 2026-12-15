@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recess: the two framework libraries PCS uses, downloaded from Google and
+     put there by `recess android setup`. Android skips them while the files are missing. -->
+<permissions>
+    <library name="app-inputmapping" file="/system/framework/app-inputmapping.jar" />
+    <library name="app-playeventsservice" file="/system/framework/app-playeventsservice.jar" />
+</permissions>

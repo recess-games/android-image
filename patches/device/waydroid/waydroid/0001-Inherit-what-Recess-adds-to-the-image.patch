@@ -1,0 +1,26 @@
+From 3ab19be67fd2b3d7e25fa86e6fac4d9abfdcde7e Mon Sep 17 00:00:00 2001
+From: Recess <recess@localhost>
+Date: Tue, 15 Dec 2026 11:43:15 +0000
+Subject: [PATCH] Inherit what Recess adds to the image
+
+---
+ device.mk | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/device.mk b/device.mk
+index 7b97253..14786a9 100644
+--- a/device.mk
++++ b/device.mk
+@@ -249,6 +249,9 @@ DEVICE_PACKAGE_OVERLAYS += \
+     $(LOCAL_PATH)/overlay-tablet
+ endif
+ 
++# Recess
++$(call inherit-product, vendor/recess/recess.mk)
++
+ # Permissions
+ PRODUCT_COPY_FILES += \
+     $(LOCAL_PATH)/configs/empty_permission.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions.disabled/empty_permission.xml \
+-- 
+2.56.1
+

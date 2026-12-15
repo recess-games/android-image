@@ -9,7 +9,12 @@ Waydroid through an OTA channel on GitHub Pages.
 |---|---|
 | `config.env` | branch, lunch target, image kinds, paths on the build machine |
 | `manifests/90-recess.xml` | swaps WayDroid-ATV's projects for our forks |
-| `scripts/sync.sh` | repo init/sync, WayDroid-ATV's manifests and patches, `pinned-manifest.xml` |
+| `patches/` | our patches, laid out like WayDroid-ATV's patch folder: one at the same path replaces theirs, a new one is added |
+| `vendor/recess/` | what Recess adds to Android: see below |
+| `scripts/sync.sh` | repo init/sync, WayDroid-ATV's manifests, our patches then theirs, `pinned-manifest.xml` |
+| `scripts/container-setup.sh` | installs the build's packages in a Debian 13 container |
+| `scripts/mesa-tools.sh` | builds the two host tools Mesa needs; run by `build.sh` |
+| `scripts/make-keys.sh` | makes the image's signing keys, once |
 | `scripts/build.sh` | `m systemimage vendorimage` |
 | `scripts/package.sh` | the two zips, `SHA256SUMS`, the pinned manifest, in `$DIST_DIR/<stamp>/` |
 | `scripts/ota.py` | adds a release to the channel's JSON files |
@@ -25,6 +30,33 @@ Waydroid through an OTA channel on GitHub Pages.
 Everything else follows WayDroid-ATV's branch heads at sync time. A release's
 `pinned-manifest.xml` records every project's exact revision.
 
+## What Recess adds
+
+`vendor/recess/recess.mk` lists it, and a one-line patch makes the device inherit it:
+
+- `recess-standin`, the system_server stand-in for the official framework's services
+  (`standin/`), and the config value that starts it (`overlay/`). It also answers Recess on the
+  host, over TCP port 50052 (`HostLink.java`), so Recess needs no adb;
+- the default settings: setup complete, the screen never sleeps, idle after 5 minutes without a
+  game (`overlay/`);
+- `RecessPermissions`, the Battlestar permissions (`permissions/`); it also keeps both setup
+  wizards out of the image;
+- the boot script, permission and sysconfig files (`etc/`);
+- the properties for PCS, adb and the game windows;
+- `ro.recess.image`, the version Recess checks.
+
+Google's PCS APK and its two jars aren't here: `recess android setup` downloads them from Google
+and puts them, with the user's adb key if there is one, in Waydroid's overlay folder.
+
+To try a change to the stand-in without a new image: `m recess-standin` in the source tree, then
+copy `recess-standin.jar` to `/var/lib/waydroid/overlay/system/framework/` and restart the session.
+
+## Signing keys
+
+`scripts/make-keys.sh` makes them in `$KEYS_DIR` (`~/.android-certs`) on the build machine.
+**Back that folder up** somewhere private: an image signed with other keys can't use existing
+Android data. `build.sh` refuses to build without them unless `ALLOW_TEST_KEYS=1` is set.
+
 ## First-time setup
 
 1. **Fork** `WayDroid-ATV/android_hardware_waydroid` into the `recess-games` organisation, and create the branch
@@ -33,6 +65,7 @@ Everything else follows WayDroid-ATV's branch heads at sync time. A release's
 2. **Create this repo** as `recess-games/android-image` (public: Waydroid downloads the releases without signing in) and
    push it.
 3. **Set up the build machine:** [docs/runner-setup.md](docs/runner-setup.md).
+4. **Make the signing keys** on it: `scripts/make-keys.sh`.
 
 ## Building
 

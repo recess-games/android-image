@@ -1,0 +1,24 @@
+// The system_server stand-in: the parts of the official framework ("Kiwi") that PCS needs.
+// On system_server's classpath (PRODUCT_SYSTEM_SERVER_JARS_EXTRA in recess.mk).
+java_library {
+    name: "recess-standin",
+    srcs: ["standin/src/**/*.java"],
+    libs: ["services.core"],
+    installable: true,
+}
+
+// Defines the Battlestar permissions, which only the official framework has.
+android_app {
+    name: "RecessPermissions",
+    manifest: "permissions/AndroidManifest.xml",
+    sdk_version: "current",
+    certificate: "platform",
+    privileged: true,
+    // Leaves both setup wizards (Google's and LineageOS's) out of the image: they'd take over the
+    // screen on fresh data, with no window to finish them in. overlay/ marks setup complete.
+    // Only an app can do this, and this one is always in the image.
+    overrides: [
+        "SetupWizard",
+        "LineageSetupWizard",
+    ],
+}

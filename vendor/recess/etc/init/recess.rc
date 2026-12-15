@@ -1,0 +1,6 @@
+# adbd starts only on rules that also need sys.usb.configfs=0 (init.usb.rc). Android 16's
+# init.usb.rc set that default itself; Android 17's leaves it to the device's rc, and the
+# Waydroid device has none, so without this adbd never starts. Recess doesn't need adb:
+# it's there for debugging.
+on init
+    setprop sys.usb.configfs 0

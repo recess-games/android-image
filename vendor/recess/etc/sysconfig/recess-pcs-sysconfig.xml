@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recess: PCS may run in power save, as on the official image; otherwise
+     Android refuses its services while it's in the background. -->
+<config>
+    <allow-in-power-save package="com.google.android.apps.play.battlestar.playclientservice" />
+</config>

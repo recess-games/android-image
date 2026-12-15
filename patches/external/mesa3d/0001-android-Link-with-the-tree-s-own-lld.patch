@@ -1,0 +1,26 @@
+From 728354ac4c02d8f10df693aebfc5795181b76341 Mon Sep 17 00:00:00 2001
+From: recess builder <builder@localhost>
+Date: Tue, 15 Dec 2026 04:36:31 +0000
+Subject: [PATCH] android: Link with the tree's own lld
+
+The libraries Mesa links are LTO bitcode from the tree's clang, which an older lld from the machine can't read.
+---
+ android/mesa3d_cross.mk | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/android/mesa3d_cross.mk b/android/mesa3d_cross.mk
+index 53e8870..99cbedb 100644
+--- a/android/mesa3d_cross.mk
++++ b/android/mesa3d_cross.mk
+@@ -252,7 +252,7 @@ $(MESON_GEN_FILES_TARGET): PREPROCESS_MESON_CONFIGS:=$(PREPROCESS_MESON_CONFIGS)
+ $(MESON_GEN_FILES_TARGET): MESON_GEN_DIR:=$(MESON_GEN_DIR)
+ $(MESON_GEN_FILES_TARGET): $(sort $(shell find -L $(MESA3D_TOP) -not -path '*/\.*'))
+ 	mkdir -p $(dir $@)
+-	echo -e '#!/bin/bash -e\nexec ld.lld "$${@/-lc++/}"' > $(dir $@)/ld.lld
++	echo -e '#!/bin/bash -e\nexec $(AOSP_ABSOLUTE_PATH)/$(LLVM_PREBUILTS_PATH)/ld.lld "$${@/-lc++/}"' > $(dir $@)/ld.lld
+ 	chmod +x $(dir $@)/ld.lld
+ 	echo -e "[properties]\n"                                                                                                  \
+ 		"c_args = [$(foreach flag,$(call filter-c-flags,$(m-c-flags)),'$(flag)', ) \
+-- 
+2.56.1
+

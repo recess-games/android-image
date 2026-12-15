@@ -1,0 +1,41 @@
+From 0ff4eaa46e856c706c604f189c5ec24480be8966 Mon Sep 17 00:00:00 2001
+From: SupeChicken666 <me@supechicken666.dev>
+Date: Tue, 31 Mar 2026 11:15:27 +0000
+Subject: [PATCH] Skip bluetooth pairing screen
+
+Recess: WayDroid-ATV's patch, updated for the move of the resources to app/src/main/res and for the TV script's welcome_locale step.
+Change-Id: Idf7ecf4a012b76508870f45217d796aff229f6f3
+---
+ app/src/main/res/raw-television/lineage_wizard_script.xml | 2 +-
+ app/src/main/res/raw/lineage_wizard_script.xml            | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/app/src/main/res/raw-television/lineage_wizard_script.xml b/app/src/main/res/raw-television/lineage_wizard_script.xml
+index 02fd111..ae024c4 100644
+--- a/app/src/main/res/raw-television/lineage_wizard_script.xml
++++ b/app/src/main/res/raw-television/lineage_wizard_script.xml
+@@ -5,7 +5,7 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <WizardScript xmlns:wizard="http://schemas.android.com/apk/res/com.google.android.setupwizard"
+-    wizard:firstAction="bluetooth_setup">
++    wizard:firstAction="welcome_locale">
+ 
+     <WizardAction
+         id="bluetooth_setup"
+diff --git a/app/src/main/res/raw/lineage_wizard_script.xml b/app/src/main/res/raw/lineage_wizard_script.xml
+index f2694fa..d6a6f1d 100644
+--- a/app/src/main/res/raw/lineage_wizard_script.xml
++++ b/app/src/main/res/raw/lineage_wizard_script.xml
+@@ -5,7 +5,7 @@
+      SPDX-License-Identifier: Apache-2.0
+ -->
+ <WizardScript xmlns:wizard="http://schemas.android.com/apk/res/com.google.android.setupwizard"
+-    wizard:firstAction="bluetooth_setup">
++    wizard:firstAction="welcome">
+ 
+     <WizardAction
+         id="bluetooth_setup"
+-- 
+2.34.1
+

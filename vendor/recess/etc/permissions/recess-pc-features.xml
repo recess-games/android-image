@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Recess: the features the official Android VM declares, so the Play Store
+     treats this device as a Play Games for PC one. -->
+<permissions>
+    <feature name="com.google.android.play.feature.HPE_EXPERIENCE" />
+    <feature name="android.hardware.type.pc" />
+</permissions>
