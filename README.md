@@ -107,3 +107,9 @@ sudo waydroid init -f
 ```
 
 Remove `/etc/waydroid-extra/images` afterwards: while it exists, Waydroid ignores its OTA channel.
+
+## Licence
+
+What's in this repository is under the [Apache License 2.0](LICENSE), like most of Android. Each
+file in `patches/` follows the licence of the project it patches. The built images also contain
+other projects' code and Google's apps, under their own licences.

@@ -81,7 +81,7 @@ our label:
 ```sh
 cd ~/actions-runner
 ./config.sh --url https://github.com/recess-games/android-image --token <token from the page> \
-    --name htpc --labels android-build --unattended
+    --name builder --labels android-build --unattended
 ```
 
 Optional `.env` in `~/actions-runner` (read by the runner at start):

@@ -32,6 +32,8 @@ else
 fi
 
 cd "$BUILD_ROOT"
+# These end up in the image, instead of the build machine's own user and host name.
+export BUILD_USERNAME=recess BUILD_HOSTNAME=recess
 export USE_CCACHE=1
 export CCACHE_EXEC="${CCACHE_EXEC:-$(command -v ccache)}"
 
