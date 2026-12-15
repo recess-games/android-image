@@ -1,0 +1,13 @@
+{
+  "response": [
+    {
+      "datetime": 1797368771,
+      "filename": "lineage-24.0-20261215-MAINLINE-waydroid_x86_64-vendor.zip",
+      "id": "a40b82aaf1aef1d0c3afc1509e587dbd6acad4997a219b1e1d5d8cd2b75dd149",
+      "romtype": "MAINLINE",
+      "size": 299022652,
+      "url": "https://github.com/recess-games/android-image/releases/download/lineage-24.0-20261215-1956/lineage-24.0-20261215-MAINLINE-waydroid_x86_64-vendor.zip",
+      "version": "24.0"
+    }
+  ]
+}

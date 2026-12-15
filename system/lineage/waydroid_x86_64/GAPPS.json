@@ -1,0 +1,13 @@
+{
+  "response": [
+    {
+      "datetime": 1797368771,
+      "filename": "lineage-24.0-20261215-GAPPS-waydroid_x86_64-system.zip",
+      "id": "83f5322b7fb1486e9ca4a686db67d4fea306e88537d52914491a6d7d4cffa500",
+      "romtype": "GAPPS",
+      "size": 1531581902,
+      "url": "https://github.com/recess-games/android-image/releases/download/lineage-24.0-20261215-1956/lineage-24.0-20261215-GAPPS-waydroid_x86_64-system.zip",
+      "version": "24.0"
+    }
+  ]
+}
