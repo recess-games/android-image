@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Our forks, in place of WayDroid-ATV's projects. Read after their 0x-*.xml local manifests. -->
+<manifest>
+  <!-- Composer and task service: fullscreen/windowed requests, focused-task fallback for
+       untagged layers, task service routed to the Recess stand-in. -->
+  <remove-project name="WayDroid-ATV/android_hardware_waydroid" />
+  <project path="hardware/waydroid" name="recess-games/android_hardware_waydroid" remote="ghub"
+           clone-depth="1" revision="refs/heads/recess/lineage-23.0" />
+</manifest>
