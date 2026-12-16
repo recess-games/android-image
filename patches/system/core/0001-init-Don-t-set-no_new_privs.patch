@@ -1,0 +1,28 @@
+From 7004ca52c8bdc9bc2d4ae678959964318609bd71 Mon Sep 17 00:00:00 2001
+From: Recess <recess@localhost>
+Date: Wed, 16 Dec 2026 20:33:53 +0000
+Subject: [PATCH] init: Don't set no_new_privs
+
+Android doesn't set it on devices, and games protected by PairIP crash at launch when it's on.
+Waydroid's LXC config sets it too: `recess android setup` turns that off.
+---
+ init/first_stage_init.cpp | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/init/first_stage_init.cpp b/init/first_stage_init.cpp
+index b4403a1..0451917 100644
+--- a/init/first_stage_init.cpp
++++ b/init/first_stage_init.cpp
+@@ -368,9 +368,6 @@ int FirstStageMain(int argc, char** argv) {
+     prctl(PR_CAPBSET_DROP, CAP_SYS_RAWIO, 0, 0, 0);
+     prctl(PR_CAPBSET_DROP, CAP_SYS_BOOT, 0, 0, 0);
+ 
+-    // Enable no new privileges flag
+-    prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0);
+-
+     // Clear the umask.
+     umask(0);
+ 
+-- 
+2.56.1
+

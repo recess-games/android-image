@@ -4,7 +4,7 @@
 
 # Bumped whenever something here or in the forks changes in a way Recess has to know about.
 PRODUCT_SYSTEM_PROPERTIES += \
-    ro.recess.image=2
+    ro.recess.image=3
 
 # Starts the stand-in (config_deviceSpecificSystemServices), and the default settings.
 DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
