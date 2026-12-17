@@ -24,6 +24,8 @@ this one. `sudo waydroid upgrade` gets later releases.
 - **Game windows:** our
   [fork of Waydroid's composer](https://github.com/recess-games/android_hardware_waydroid) opens
   one window per game, fullscreen or not.
+- **Controllers** work, and can be connected at any time. Waydroid normally hides every input device
+  from Android.
 - **Mesa** is newer, and built with an older compiler: with Android's own, it hangs some AMD GPUs.
 - **Settings:** no setup wizard, no lock screen, and a screen that never sleeps.
 

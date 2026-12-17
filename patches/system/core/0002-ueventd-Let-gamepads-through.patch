@@ -1,0 +1,79 @@
+From d7f1493cfc067c0d53d8e2f59105a72bf98afa32 Mon Sep 17 00:00:00 2001
+From: Recess <recess@localhost>
+Date: Thu, 17 Dec 2026 01:22:05 +0000
+Subject: [PATCH] ueventd: Let gamepads through
+
+Waydroid ignores all input devices, as the keyboard, mouse and touch input come from Wayland.
+Gamepads don't, so create their device nodes, at boot and whenever one is connected.
+---
+ init/devices.cpp | 34 ++++++++++++++++++++++++++++++++--
+ 1 file changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/init/devices.cpp b/init/devices.cpp
+index bea8f51..aa8a34a 100644
+--- a/init/devices.cpp
++++ b/init/devices.cpp
+@@ -19,6 +19,7 @@
+ #include <errno.h>
+ #include <fnmatch.h>
+ #include <glob.h>
++#include <linux/input.h>
+ #include <sys/sysmacros.h>
+ #include <unistd.h>
+ 
+@@ -788,6 +789,31 @@ void DeviceHandler::HandleBindInternal(std::string driver_name, std::string acti
+     }
+ }
+ 
++// Reads a bitmap as sysfs prints it: 64-bit hex words, the highest first.
++static bool HasBit(const std::string& bitmap, size_t bit) {
++    auto words = Split(Trim(bitmap), " ");
++    size_t word = bit / 64;
++    if (word >= words.size()) return false;
++    return strtoull(words[words.size() - 1 - word].c_str(), nullptr, 16) >> (bit % 64) & 1;
++}
++
++// input_path is the sysfs folder of an input device, the parent of its eventN.
++static bool IsGamepad(const std::string& input_path) {
++    std::string keys, axes;
++    if (!ReadFileToString(input_path + "/capabilities/key", &keys) ||
++        !ReadFileToString(input_path + "/capabilities/abs", &axes)) {
++        return false;
++    }
++    if (HasBit(keys, BTN_GAMEPAD)) return true;
++
++    // Joysticks and wheels. Some keyboards and mice claim these buttons too, but have no axes.
++    if (!HasBit(axes, ABS_X)) return false;
++    for (size_t button = BTN_JOYSTICK; button < BTN_GAMEPAD; button++) {
++        if (HasBit(keys, button)) return true;
++    }
++    return false;
++}
++
+ void DeviceHandler::HandleUevent(const Uevent& uevent) {
+     if (uevent.action == "add" || uevent.action == "change" || uevent.action == "bind" ||
+         uevent.action == "online") {
+@@ -862,14 +888,18 @@ void DeviceHandler::HandleUevent(const Uevent& uevent) {
+         devpath = "/dev/" + Basename(uevent.path);
+     }
+ 
+-    // Waydroid: ignore input/ALSA/TTY devices by default
++    // Waydroid: ignore input/ALSA/TTY devices by default, except gamepads: Wayland doesn't
++    // deliver their input. A removed device can't be checked any more, so all removals pass.
+     auto alsa_dev = (uevent.major == 116);
+     auto tty_dev = (uevent.major != 5 && StartsWith(uevent.device_name, "tty"));
+     auto input_dev = StartsWith(uevent.device_name, "input/");
++    auto gamepad = StartsWith(uevent.device_name, "input/event") &&
++                   (uevent.action == "remove" ||
++                    IsGamepad(sysfs_mount_point_ + Dirname(uevent.path)));
+     auto hwcomposer = base::GetProperty("ro.hardware.hwcomposer", "");
+     auto whitelist = base::Split(base::GetProperty("persist.waydroid.uevent.whitelist", ""), ":");
+ 
+-    if ((alsa_dev || tty_dev || (input_dev && hwcomposer != "drm_minigbm")) &&
++    if ((alsa_dev || tty_dev || (input_dev && !gamepad && hwcomposer != "drm_minigbm")) &&
+         std::count(whitelist.begin(), whitelist.end(), Basename(uevent.device_name)) == 0)
+     {
+         return;
+-- 
+2.56.1
+

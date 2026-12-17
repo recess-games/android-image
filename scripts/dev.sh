@@ -37,7 +37,9 @@ push() {  # FILE PATH
     if [ -e "$overlay/$path" ] && ! grep -qxF "$path" "$record" 2>/dev/null; then
         echo "$overlay/$path is there already, and isn't from this script" >&2; exit 1
     fi
-    sudo install -D -m 644 "$1" "$overlay/$path"
+    local mode=644
+    case "$path" in */bin/*) mode=755 ;; esac
+    sudo install -D -m "$mode" "$1" "$overlay/$path"
     grep -qxF "$path" "$record" 2>/dev/null || echo "$path" | sudo tee -a "$record" >/dev/null
     echo "installed /$path; restart the session to use it"
 }
