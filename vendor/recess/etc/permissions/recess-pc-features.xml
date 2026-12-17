@@ -4,4 +4,8 @@
 <permissions>
     <feature name="com.google.android.play.feature.HPE_EXPERIENCE" />
     <feature name="android.hardware.type.pc" />
+    <feature name="android.hardware.touchscreen.multitouch" />
+    <feature name="android.hardware.touchscreen.multitouch.distinct" />
+    <!-- 2020-03-01, as in the official VM -->
+    <feature name="android.software.vulkan.deqp.level" version="132383489" />
 </permissions>
