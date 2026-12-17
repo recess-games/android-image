@@ -1,0 +1,54 @@
+From 8d6e2d7a84a087a4f7ec66d06399d07e78716ee5 Mon Sep 17 00:00:00 2001
+From: Recess <recess@localhost>
+Date: Thu, 17 Dec 2026 15:49:00 +0000
+Subject: [PATCH] Don't offer low-latency (MMAP) audio
+
+The audio HAL sends normal streams to PulseAudio, but its MMAP streams are a stub that
+throws the sound away. Games that use AAudio's low-latency mode, such as many Unity ones,
+were silent. Without these ports AAudio uses a normal stream.
+---
+ configs/primary_audio_policy_configuration.xml | 14 +-------------
+ 1 file changed, 1 insertion(+), 13 deletions(-)
+
+diff --git a/configs/primary_audio_policy_configuration.xml b/configs/primary_audio_policy_configuration.xml
+index be7aef0..77f7d9a 100644
+--- a/configs/primary_audio_policy_configuration.xml
++++ b/configs/primary_audio_policy_configuration.xml
+@@ -29,21 +29,11 @@
+                      samplingRates="8000 11025 16000 32000 44100 48000"
+                      channelMasks="AUDIO_CHANNEL_OUT_MONO AUDIO_CHANNEL_OUT_STEREO"/>
+         </mixPort>
+-        <mixPort name="mmap_no_irq_out" role="source" flags="AUDIO_OUTPUT_FLAG_DIRECT AUDIO_OUTPUT_FLAG_MMAP_NOIRQ">
+-             <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+-                      samplingRates="44100 48000"
+-                      channelMasks="AUDIO_CHANNEL_OUT_STEREO"/>
+-        </mixPort>
+         <mixPort name="primary input" role="sink">
+             <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                      samplingRates="8000 11025 16000 32000 44100 48000"
+                      channelMasks="AUDIO_CHANNEL_IN_MONO AUDIO_CHANNEL_IN_STEREO"/>
+         </mixPort>
+-        <mixPort name="mmap_no_irq_in" role="sink" flags="AUDIO_INPUT_FLAG_MMAP_NOIRQ">
+-            <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+-                             samplingRates="44100 48000"
+-                             channelMasks="AUDIO_CHANNEL_IN_STEREO"/>
+-        </mixPort>
+         <mixPort name="telephony_tx" role="source">
+             <profile name="" format="AUDIO_FORMAT_PCM_16_BIT"
+                      samplingRates="8000 11025 16000 32000 44100 48000"
+@@ -68,11 +58,9 @@
+     </devicePorts>
+     <routes>
+         <route type="mix" sink="Speaker"
+-               sources="primary output,mmap_no_irq_out"/>
++               sources="primary output"/>
+         <route type="mix" sink="primary input"
+                sources="Built-In Mic"/>
+-        <route type="mix" sink="mmap_no_irq_in"
+-               sources="Built-In Mic"/>
+ 
+         <route type="mix" sink="telephony_rx"
+                sources="Telephony Rx"/>
+-- 
+2.56.1
+
