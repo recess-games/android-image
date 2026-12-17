@@ -1,0 +1,28 @@
+From 98b6f0e4017592dff7407dcea77a0654c02df7db Mon Sep 17 00:00:00 2001
+From: Recess <recess@localhost>
+Date: Thu, 17 Dec 2026 17:05:08 +0000
+Subject: [PATCH] Let SOONG_BUILD_GOGC set soong_build's GOGC
+
+---
+ ui/build/soong.go | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/ui/build/soong.go b/ui/build/soong.go
+index 4521b4a..cbdab96 100644
+--- a/ui/build/soong.go
++++ b/ui/build/soong.go
+@@ -231,6 +231,11 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
+ 		invocationEnv["GODEBUG"] = "asyncpreemptoff=1"
+ 	}
+ 
++	// soong_build starts with an empty environment, so GOGC has to be passed on.
++	if gogc := os.Getenv("SOONG_BUILD_GOGC"); gogc != "" {
++		invocationEnv["GOGC"] = gogc
++	}
++
+ 	var allArgs []string
+ 	allArgs = append(allArgs, pb.specificArgs...)
+ 
+-- 
+2.56.1
+
