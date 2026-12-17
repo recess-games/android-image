@@ -36,7 +36,6 @@ cd "$BUILD_ROOT"
 export BUILD_USERNAME=recess BUILD_HOSTNAME=recess
 export USE_CCACHE=1
 export CCACHE_EXEC="${CCACHE_EXEC:-$(command -v ccache)}"
-export SOONG_BUILD_GOGC="${SOONG_BUILD_GOGC:-50}"
 
 set +u
 . build/envsetup.sh
