@@ -1,12 +1,12 @@
 {
   "response": [
     {
-      "datetime": 1797473502,
+      "datetime": 1797543791,
       "filename": "lineage-24.0-20261217-GAPPS-waydroid_x86_64-system.zip",
-      "id": "21e255c56f2b4d3f89206b00cff224434ac0e9666a065ba491313e7f4293c7ea",
+      "id": "9366bf07a9899b40a0d3c6de21921033507b7811317d46beb3c7b1b0f6ae90a4",
       "romtype": "GAPPS",
-      "size": 1531582643,
-      "url": "https://github.com/recess-games/android-image/releases/download/lineage-24.0-20261217-0206/lineage-24.0-20261217-GAPPS-waydroid_x86_64-system.zip",
+      "size": 1531606395,
+      "url": "https://github.com/recess-games/android-image/releases/download/lineage-24.0-20261217-2137/lineage-24.0-20261217-GAPPS-waydroid_x86_64-system.zip",
       "version": "24.0"
     },
     {
